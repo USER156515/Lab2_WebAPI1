@@ -99,9 +99,35 @@ catch (ArgumentException ex)
 }
 }
 [HttpDelete("{id}")]
-public Task<IActionResult> Delete(
+public async Task<IActionResult> Delete(
     [FromRoute, Range(1, int.MaxValue)] int id)
 {
-    throw new NotImplementedException();
+    if (id <= 0)
+    {
+        return BadRequest(new
+        {
+            message = "ID must be greater than zero"
+        });
+    }
+
+    try
+    {
+        await _service.DeleteAsync(id);
+        return NoContent();
+    }
+    catch (KeyNotFoundException)
+    {
+        return NotFound(new
+        {
+            message = $"Entity with ID {id} not found"
+        });
+    }
+    catch (ArgumentException ex)
+    {
+        return BadRequest(new
+        {
+            message = ex.Message
+        });
+    }
 }
 }
