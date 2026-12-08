@@ -103,15 +103,7 @@ public async Task<EntityResponseDto> UpdateAsync(
     int id, UpdateEntityDto dto)
 {
     ArgumentNullException.ThrowIfNull(dto);
-    var entity = _context != null
-        ? await _context.Entities.FindAsync(id)
-        : _entities.FirstOrDefault(e => e.Id == id);
-
-if (entity == null)
-{
-    throw new KeyNotFoundException(
-        $"Entity with ID {id} not found");
-}
+    var entity = await GetEntityOrThrowAsync(id);
 
 if (string.IsNullOrWhiteSpace(dto.Name) ||
     dto.Name.Length < 2 ||
@@ -146,15 +138,7 @@ public async Task DeleteAsync(int id)
             nameof(id));
     }
 
-    var entity = _context != null
-        ? await _context.Entities.FindAsync(id)
-        : _entities.FirstOrDefault(e => e.Id == id);
-
-    if (entity == null)
-    {
-        throw new KeyNotFoundException(
-            $"Entity with ID {id} not found");
-    }
+    var entity = await GetEntityOrThrowAsync(id);
 
     if (_context != null)
     {
@@ -165,5 +149,27 @@ public async Task DeleteAsync(int id)
     {
         _entities.Remove(entity);
     }
+}
+
+private async Task<Entity> GetEntityOrThrowAsync(int id)
+{
+    Entity? entity;
+
+    if (_context != null)
+    {
+        entity = await _context.Entities.FindAsync(id);
+    }
+    else
+    {
+        entity = _entities.FirstOrDefault(e => e.Id == id);
+    }
+
+    if (entity == null)
+    {
+        throw new KeyNotFoundException(
+            $"Entity with ID {id} not found");
+    }
+
+    return entity;
 }
 }
