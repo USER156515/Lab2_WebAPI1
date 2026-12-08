@@ -98,4 +98,10 @@ catch (ArgumentException ex)
     });
 }
 }
+[HttpDelete("{id}")]
+public Task<IActionResult> Delete(
+    [FromRoute, Range(1, int.MaxValue)] int id)
+{
+    throw new NotImplementedException();
+}
 }
