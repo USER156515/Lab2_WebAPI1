@@ -136,4 +136,9 @@ if (_context != null)
 
 return entity.ToResponseDto();
 }
+
+public Task DeleteAsync(int id)
+{
+    throw new NotImplementedException();
+}
 }
