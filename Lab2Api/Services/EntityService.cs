@@ -103,15 +103,7 @@ public async Task<EntityResponseDto> UpdateAsync(
     int id, UpdateEntityDto dto)
 {
     ArgumentNullException.ThrowIfNull(dto);
-    var entity = _context != null
-        ? await _context.Entities.FindAsync(id)
-        : _entities.FirstOrDefault(e => e.Id == id);
-
-if (entity == null)
-{
-    throw new KeyNotFoundException(
-        $"Entity with ID {id} not found");
-}
+    var entity = await GetEntityOrThrowAsync(id);
 
 if (string.IsNullOrWhiteSpace(dto.Name) ||
     dto.Name.Length < 2 ||
@@ -135,5 +127,49 @@ if (_context != null)
 }
 
 return entity.ToResponseDto();
+}
+
+public async Task DeleteAsync(int id)
+{
+    if (id <= 0)
+    {
+        throw new ArgumentException(
+            "ID must be greater than zero",
+            nameof(id));
+    }
+
+    var entity = await GetEntityOrThrowAsync(id);
+
+    if (_context != null)
+    {
+        _context.Entities.Remove(entity);
+        await _context.SaveChangesAsync();
+    }
+    else
+    {
+        _entities.Remove(entity);
+    }
+}
+
+private async Task<Entity> GetEntityOrThrowAsync(int id)
+{
+    Entity? entity;
+
+    if (_context != null)
+    {
+        entity = await _context.Entities.FindAsync(id);
+    }
+    else
+    {
+        entity = _entities.FirstOrDefault(e => e.Id == id);
+    }
+
+    if (entity == null)
+    {
+        throw new KeyNotFoundException(
+            $"Entity with ID {id} not found");
+    }
+
+    return entity;
 }
 }

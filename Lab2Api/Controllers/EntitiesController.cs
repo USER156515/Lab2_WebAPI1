@@ -98,4 +98,48 @@ catch (ArgumentException ex)
     });
 }
 }
+/// <summary>
+/// Deletes an existing entity by its ID.
+/// </summary>
+/// <param name="id">Positive entity identifier.</param>
+/// <returns>No content when the entity is deleted successfully.</returns>
+/// <response code="204">Entity deleted successfully.</response>
+/// <response code="400">Invalid entity ID.</response>
+/// <response code="404">Entity not found.</response>
+[HttpDelete("{id}")]
+[Produces("application/json")]
+[ProducesResponseType(204)]
+[ProducesResponseType(400)]
+[ProducesResponseType(404)]
+public async Task<IActionResult> Delete(
+    [FromRoute, Range(1, int.MaxValue)] int id)
+{
+    if (id <= 0)
+    {
+        return BadRequest(new
+        {
+            message = "ID must be greater than zero"
+        });
+    }
+
+    try
+    {
+        await _service.DeleteAsync(id);
+        return NoContent();
+    }
+    catch (KeyNotFoundException)
+    {
+        return NotFound(new
+        {
+            message = $"Entity with ID {id} not found"
+        });
+    }
+    catch (ArgumentException ex)
+    {
+        return BadRequest(new
+        {
+            message = ex.Message
+        });
+    }
+}
 }

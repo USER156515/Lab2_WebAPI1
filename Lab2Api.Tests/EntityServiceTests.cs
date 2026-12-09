@@ -356,4 +356,40 @@ var created = await service.CreateAsync(
 await Assert.ThrowsAsync<ArgumentNullException>(
     async () => await service.UpdateAsync(created.Id, null!));
 }
+[Fact]
+public async Task DeleteAsync_ExistingEntity_RemovesEntity()
+{
+    var service = new EntityService();
+
+    var created = await service.CreateAsync(new CreateEntityDto
+    {
+        Name = "Entity to delete",
+        Description = "Temporary description"
+    });
+
+    await service.DeleteAsync(created.Id);
+
+    var result = await service.GetAllAsync();
+    Assert.DoesNotContain(result.Items, entity => entity.Id == created.Id);
+}
+
+[Fact]
+public async Task DeleteAsync_NonExistingEntity_ThrowsKeyNotFoundException()
+{
+    var service = new EntityService();
+
+    await Assert.ThrowsAsync<KeyNotFoundException>(
+        async () => await service.DeleteAsync(999));
+}
+
+[Theory]
+[InlineData(0)]
+[InlineData(-1)]
+public async Task DeleteAsync_InvalidId_ThrowsArgumentException(int id)
+{
+    var service = new EntityService();
+
+    await Assert.ThrowsAsync<ArgumentException>(
+        async () => await service.DeleteAsync(id));
+}
 }
