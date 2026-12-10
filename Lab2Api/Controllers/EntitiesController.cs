@@ -48,6 +48,50 @@ page, pageSize, search);
 return Ok(result);
 }
 /// <summary>
+/// Gets an existing entity by its ID.
+/// </summary>
+/// <param name="id">Positive entity identifier.</param>
+/// <returns>The entity with the specified ID.</returns>
+/// <response code="200">Entity found successfully.</response>
+/// <response code="400">Invalid entity ID.</response>
+/// <response code="404">Entity not found.</response>
+[HttpGet("{id}")]
+[Produces("application/json")]
+[ProducesResponseType(typeof(EntityResponseDto), 200)]
+[ProducesResponseType(400)]
+[ProducesResponseType(404)]
+public async Task<IActionResult> GetById(
+    [FromRoute] int id)
+{
+    if (id <= 0)
+    {
+        return BadRequest(new
+        {
+            message = "ID must be greater than zero"
+        });
+    }
+
+    try
+    {
+        var result = await _service.GetByIdAsync(id);
+        return Ok(result);
+    }
+    catch (KeyNotFoundException)
+    {
+        return NotFound(new
+        {
+            message = $"Entity with ID {id} not found"
+        });
+    }
+    catch (ArgumentException ex)
+    {
+        return BadRequest(new
+        {
+            message = ex.Message
+        });
+    }
+}
+/// <summary>
 /// Updates an existing entity by its ID.
 /// </summary>
 /// <param name="id">Positive entity identifier.</param>
