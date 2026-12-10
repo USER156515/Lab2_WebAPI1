@@ -61,7 +61,7 @@ return Ok(result);
 [ProducesResponseType(400)]
 [ProducesResponseType(404)]
 public async Task<IActionResult> GetById(
-    [FromRoute, Range(1, int.MaxValue)] int id)
+    [FromRoute] int id)
 {
     if (id <= 0)
     {

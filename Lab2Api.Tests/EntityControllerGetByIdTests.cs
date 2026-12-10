@@ -34,8 +34,8 @@ public class EntityControllerGetByIdTests
         var result = await controller.GetById(999);
 
         var notFoundResult = Assert.IsType<NotFoundObjectResult>(result);
-        Assert.Contains("Entity with ID 999 not found",
-            notFoundResult.Value?.ToString());
+        Assert.Equal("Entity with ID 999 not found",
+            GetMessage(notFoundResult.Value));
     }
 
     [Theory]
@@ -48,7 +48,13 @@ public class EntityControllerGetByIdTests
         var result = await controller.GetById(id);
 
         var badRequestResult = Assert.IsType<BadRequestObjectResult>(result);
-        Assert.Contains("ID must be greater than zero",
-            badRequestResult.Value?.ToString());
+        Assert.Equal("ID must be greater than zero",
+            GetMessage(badRequestResult.Value));
+    }
+
+    private static string? GetMessage(object? response)
+    {
+        return response?.GetType().GetProperty("message")
+            ?.GetValue(response) as string;
     }
 }

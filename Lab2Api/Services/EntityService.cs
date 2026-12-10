@@ -104,8 +104,7 @@ public async Task<EntityResponseDto> GetByIdAsync(int id)
     if (id <= 0)
     {
         throw new ArgumentException(
-            "ID must be greater than zero",
-            nameof(id));
+            "ID must be greater than zero");
     }
 
     var entity = await GetEntityOrThrowAsync(id);

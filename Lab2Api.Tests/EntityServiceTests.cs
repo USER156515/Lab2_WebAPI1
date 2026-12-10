@@ -289,8 +289,10 @@ public async Task GetByIdAsync_InvalidId_ThrowsArgumentException(int id)
 {
     var service = new EntityService();
 
-    await Assert.ThrowsAsync<ArgumentException>(
+    var exception = await Assert.ThrowsAsync<ArgumentException>(
         async () => await service.GetByIdAsync(id));
+
+    Assert.Equal("ID must be greater than zero", exception.Message);
 }
 
 [Fact]
