@@ -10,6 +10,7 @@ Task<PagedResultDto<EntityResponseDto>> GetAllAsync(
     int page = 1,
     int pageSize = 10,
     string? search = null);
+Task<EntityResponseDto> GetByIdAsync(int id);
 Task<EntityResponseDto> UpdateAsync(
     int id, UpdateEntityDto dto);
 Task DeleteAsync(int id);

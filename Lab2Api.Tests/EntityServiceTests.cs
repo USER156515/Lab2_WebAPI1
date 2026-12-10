@@ -254,6 +254,46 @@ Assert.Equal(1, result.TotalCount);
 Assert.Equal(1, result.TotalPages);
 }
 [Fact]
+public async Task GetByIdAsync_ExistingEntity_ReturnsEntity()
+{
+    var service = new EntityService();
+
+    var created = await service.CreateAsync(new CreateEntityDto
+    {
+        Name = "Existing entity",
+        Description = "Get by ID test"
+    });
+
+    var result = await service.GetByIdAsync(created.Id);
+
+    Assert.Equal(created.Id, result.Id);
+    Assert.Equal("Existing entity", result.Name);
+    Assert.Equal("Get by ID test", result.Description);
+}
+
+[Fact]
+public async Task GetByIdAsync_NonExistingEntity_ThrowsKeyNotFoundException()
+{
+    var service = new EntityService();
+
+    var exception = await Assert.ThrowsAsync<KeyNotFoundException>(
+        async () => await service.GetByIdAsync(999));
+
+    Assert.Equal("Entity with ID 999 not found", exception.Message);
+}
+
+[Theory]
+[InlineData(0)]
+[InlineData(-1)]
+public async Task GetByIdAsync_InvalidId_ThrowsArgumentException(int id)
+{
+    var service = new EntityService();
+
+    await Assert.ThrowsAsync<ArgumentException>(
+        async () => await service.GetByIdAsync(id));
+}
+
+[Fact]
 public async Task UpdateAsync_ExistingEntity_UpdatesSuccessfully()
 {
 // Arrange

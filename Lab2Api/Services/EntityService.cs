@@ -99,6 +99,18 @@ var result = new PagedResultDto<EntityResponseDto>
 
 return Task.FromResult(result);
 }
+public async Task<EntityResponseDto> GetByIdAsync(int id)
+{
+    if (id <= 0)
+    {
+        throw new ArgumentException(
+            "ID must be greater than zero",
+            nameof(id));
+    }
+
+    var entity = await GetEntityOrThrowAsync(id);
+    return entity.ToResponseDto();
+}
 public async Task<EntityResponseDto> UpdateAsync(
     int id, UpdateEntityDto dto)
 {
