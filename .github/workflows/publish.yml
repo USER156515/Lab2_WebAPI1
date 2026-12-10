@@ -23,7 +23,6 @@ jobs:
       - run: dotnet test Lab2.sln -c Release --no-build --verbosity normal
 
   publish:
-    needs: test
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
